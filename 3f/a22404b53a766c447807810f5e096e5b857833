@@ -1,0 +1,14 @@
+index.html
+  h_db1c79b877df24 1-318
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3fa22404b53a766c447807810f5e096e5b857833",
+  "prompts": {},
+  "humans": {
+    "h_db1c79b877df24": {
+      "author": "Victoria Rudnik <viktoryia.rudnik@itechart-group.com>"
+    }
+  }
+}
