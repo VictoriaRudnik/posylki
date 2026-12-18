@@ -1,0 +1,19 @@
+index.html
+  s_a7d26d8633a735::t_6f456fa6fa31eb 59-61,89,107,109,118,120,174,184,208,214
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "197288c51db758f823ba3eaea1f2df66652288c6",
+  "prompts": {},
+  "sessions": {
+    "s_a7d26d8633a735": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9995adce-4713-47f3-a055-fa690f635b10",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Victoria Rudnik <viktoryia.rudnik@itechart-group.com>"
+    }
+  }
+}
