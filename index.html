@@ -56,6 +56,9 @@ details{margin-top:12px;border-top:1px solid var(--line);padding-top:16px}
 summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 textarea{width:100%;min-height:260px;font:14px/1.5 ui-monospace,Menlo,monospace;padding:10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);tab-size:24}
 .small{color:var(--mute);font-size:14px}
+.warn{display:inline-block;background:var(--no);color:#fff;font-weight:600;font-size:14px;padding:1px 8px;border-radius:6px;text-decoration:none}
+.warn.big{justify-self:start;font:800 20px/1.2 Archivo,sans-serif;padding:6px 12px;text-transform:uppercase}
+li.done .n .warn{text-decoration:none}
 </style>
 </head>
 <body>
@@ -83,7 +86,7 @@ textarea{width:100%;min-height:260px;font:14px/1.5 ui-monospace,Menlo,monospace;
     <div id="list"></div>
     <details>
       <summary>Изменить список</summary>
-      <p class="small">Вставьте таблицу как есть: название и трек через Tab, по строке на товар. Строка с одним именем перед строкой «Товар / Артикул» начинает список другого человека.</p>
+      <p class="small">Вставьте таблицу как есть: название и трек через Tab, по строке на товар; в третьем столбце можно написать заметку, например «не вскрывать». Строка с одним именем перед строкой «Товар / Артикул» начинает список другого человека.</p>
       <textarea id="raw" spellcheck="false"></textarea>
       <div class="btns" style="margin-top:10px">
         <button class="btn" id="save" type="button">Сохранить список</button>
@@ -101,9 +104,9 @@ textarea{width:100%;min-height:260px;font:14px/1.5 ui-monospace,Menlo,monospace;
 {
 const DEFAULT = `маска для волос\t777465454190473
 для волос спрей\t
-игра взрывные котят\t79161402775151
+игра взрывные котят\t79161402775151\tне вскрывать
 щетки\tYT0729762214946
-манчкин\tYT0729683525282
+манчкин\tYT0729683525282\tне вскрывать
 пижама голубая\t777465585410526
 2 подушки\tJT5549080878695
 подушка 30х50\t
@@ -112,9 +115,9 @@ const DEFAULT = `маска для волос\t777465454190473
 коробка для сладостей\t465883368616252
 шорты втягиваюшие\tJT5549028123167
 для обуви чистка\t9841271647809
-ваза\t465880606858690
+ваза\t465880606858690\tне вскрывать
 хранение икея\t9841230839749
-игра настольная бродилка\tYT0730549347911
+игра настольная бродилка\tYT0730549347911\tне вскрывать
 сумка для елки\tYT0731085355626
 шары новогодние 2 упаковки\t465888892252560
 подгузники плавательные\t777465730230655
@@ -168,7 +171,7 @@ function parse(text) {
       const m = l.trim().match(/^(.*?)\s+([A-Za-z]{0,4}\d{8,})$/);
       c = m ? [m[1], m[2]] : [l.trim(), ''];
     }
-    return { name: c[0] || '', track: (c[1] || '').replace(/\s+/g, '') };
+    return { name: c[0] || '', track: (c[1] || '').replace(/\s+/g, ''), note: c[2] || '' };
   });
   const out = []; let group = 'Мои';
   lines.forEach((l, i) => {
@@ -178,7 +181,7 @@ function parse(text) {
       const next = lines.slice(i + 1).find(x => x.name || x.track);
       if (next && /^товар$/i.test(next.name)) { group = l.name; return; }
     }
-    out.push({ id: l.track ? norm(l.track) : group + '|' + l.name, name: l.name || 'без названия', track: l.track, group });
+    out.push({ id: l.track ? norm(l.track) : group + '|' + l.name, name: l.name || 'без названия', track: l.track, note: l.note, group });
   });
   return out;
 }
@@ -202,13 +205,13 @@ function renderList() {
       <div class="bar"><i style="width:${withT.length ? n / withT.length * 100 : 0}%"></i></div>
       <ul>${its.map(i => `<li id="row-${esc(i.id)}" class="${got[i.id] ? 'done' : ''}"><label>
         <input type="checkbox" data-id="${esc(i.id)}" ${got[i.id] ? 'checked' : ''}>
-        <span class="n">${esc(i.name)}</span><span class="t">${i.track ? esc(i.track) : 'нет трека'}</span></label></li>`).join('')}</ul></section>`;
+        <span class="n">${esc(i.name)}${i.note ? ` <span class="warn">${esc(i.note)}</span>` : ''}</span><span class="t">${i.track ? esc(i.track) : 'нет трека'}</span></label></li>`).join('')}</ul></section>`;
   }).join('');
 }
 
 function hitCard(it) {
   return `<div class="hit"><span><span class="who">${esc(it.group)}</span></span>
-    <div class="nm">${esc(it.name)}</div><div class="trk">${esc(it.track)}</div>
+    <div class="nm">${esc(it.name)}</div>${it.note ? `<div class="warn big">${esc(it.note)}</div>` : ''}<div class="trk">${esc(it.track)}</div>
     ${got[it.id] ? `<div class="got">Уже отмечено как полученное</div>` : `<button class="btn" type="button" data-got="${esc(it.id)}">Отметить: получено</button>`}</div>`;
 }
 
